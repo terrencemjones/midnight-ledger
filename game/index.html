@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Midnight Ledger — Six Debts Before Dawn</title>
+<style>
+  :root{
+    --midnight:#111C24; --ink:#0B1218; --parchment:#E8D8B4; --parch-dim:#C9B78C;
+    --brass:#C6A15B; --oxblood:#922F42; --oxblood-lt:#C04A5E; --teal:#397D78; --teal-lt:#57A79F;
+    --panel:#16242E; --panel2:#1B2E3A; --line:#3A4A3A; --brass-line:#6E5A33;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{background:#070D12; color:var(--parchment);
+    font-family:Georgia,"Times New Roman",serif; height:100%;}
+  body{display:flex; align-items:center; justify-content:center; min-height:100vh;}
+  #stage{width:1280px; height:800px; flex:0 0 auto; position:relative; overflow:hidden;
+    background:var(--midnight); border:3px solid var(--brass-line);
+    box-shadow:0 0 0 2px #000, 0 18px 60px rgba(0,0,0,.8);}
+  /* ---------- header ---------- */
+  header{height:56px; display:flex; align-items:center; gap:18px; padding:0 16px;
+    background:linear-gradient(#1E303C,#132029); border-bottom:3px solid var(--brass-line);}
+  header .brand{font-size:25px; letter-spacing:3px; font-weight:bold; color:var(--parchment);
+    text-shadow:2px 2px 0 #000; white-space:nowrap;}
+  header .brand b{color:var(--brass);}
+  header .scope{font-size:15px; letter-spacing:1px; color:var(--parch-dim); white-space:nowrap;}
+  header .scope b{color:var(--teal-lt); font-size:17px;}
+  header .spacer{flex:1;}
+  header .where{font-size:15px; letter-spacing:1px; color:var(--parchment); white-space:nowrap;
+    border:2px solid var(--brass-line); padding:5px 12px; background:#0E1921;}
+  header .where b{color:var(--brass);}
+  .btn{font-family:inherit; cursor:pointer; background:var(--oxblood); color:var(--parchment);
+    border:2px solid var(--brass); padding:8px 20px; font-size:17px; letter-spacing:2px;
+    box-shadow:3px 3px 0 #000; text-transform:uppercase;}
+  .btn:hover{background:#A83A4F;}
+  .btn:focus-visible{outline:3px solid var(--teal-lt); outline-offset:2px;}
+  .btn.ghost{background:#0E1921; color:var(--parch-dim);}
+  .btn.big{font-size:23px; padding:12px 38px;}
+  /* ---------- layout ---------- */
+  #main{display:grid; grid-template-columns:210px 1fr 250px; height:744px;}
+  .rail{background:var(--panel); padding:12px; overflow:hidden;}
+  #leftRail{border-right:3px solid var(--brass-line);}
+  #rightRail{border-left:3px solid var(--brass-line);}
+  .rail h3{font-size:13px; letter-spacing:3px; color:var(--brass); text-transform:uppercase;
+    border-bottom:2px solid var(--brass-line); padding-bottom:5px; margin-bottom:9px;}
+  /* left rail */
+  #portrait{width:184px; height:150px; display:block; border:2px solid var(--brass-line);
+    image-rendering:pixelated; background:#0E1921;}
+  #rivalName{font-size:21px; margin-top:8px; line-height:1.1;}
+  #rivalMotive{font-size:14px; font-style:italic; color:var(--parch-dim); margin-top:3px; line-height:1.25;}
+  #rivalTendency{margin-top:7px; font-size:13px; letter-spacing:1px;}
+  #rivalTendency b{color:var(--teal-lt); text-transform:uppercase;}
+  #ladder{margin-top:14px;}
+  .rung{display:flex; align-items:center; gap:8px; padding:5px 7px; margin-bottom:5px;
+    background:var(--panel2); border:2px solid #263A47; font-size:14px;}
+  .rung .seal{width:22px; height:22px; flex:0 0 22px; border-radius:50%;
+    border:2px solid var(--brass-line); display:flex; align-items:center; justify-content:center;
+    font-size:13px; font-weight:bold; color:var(--parch-dim); background:#0E1921;}
+  .rung.done{border-color:var(--brass);}
+  .rung.done .seal{background:var(--oxblood); color:var(--parchment); border-color:var(--brass);}
+  .rung.now{border-color:var(--teal-lt); background:#1E3A3A;}
+  .rung.now .seal{border-color:var(--teal-lt); color:var(--teal-lt);}
+  .rung .debt{margin-left:auto; font-size:12px; color:var(--parch-dim); letter-spacing:1px;}
+  /* right rail */
+  .totals{display:flex; gap:10px;}
+  .total{flex:1; text-align:center; border:2px solid var(--brass-line); background:#0E1921; padding:8px 2px 6px;}
+  .total .who{font-size:13px; letter-spacing:2px; color:var(--parch-dim);}
+  .total .num{font-size:52px; font-weight:bold; line-height:1.05; text-shadow:3px 3px 0 #000;}
+  .total.you .num{color:var(--teal-lt);}
+  .total.house .num{color:var(--oxblood-lt);}
+  .total .unit{font-size:12px; letter-spacing:2px; color:var(--brass);}
+  #receipts{margin-top:14px;}
+  .receipt{display:flex; align-items:center; gap:6px; font-size:13.5px; white-space:nowrap; padding:5px 7px;
+    background:var(--panel2); border-left:5px solid #263A47; margin-bottom:5px;}
+  .receipt.win{border-left-color:var(--teal-lt);}
+  .receipt.lose{border-left-color:var(--oxblood-lt);}
+  .receipt .stamp{margin-left:auto; font-size:12px; letter-spacing:1px; font-weight:bold;}
+  .receipt.win .stamp{color:var(--teal-lt);}
+  .receipt.lose .stamp{color:var(--oxblood-lt);}
+  .receipt.empty{color:#5E7268; font-style:italic;}
+  #remaining{margin-top:12px; font-size:15px; line-height:1.45;}
+  #remaining b{color:var(--brass);}
+  #rulesBox{margin-top:12px; font-size:13.5px; line-height:1.5; color:var(--parch-dim);
+    border:2px dashed var(--brass-line); padding:9px 11px; background:#101D27;}
+  #rulesBox b{color:var(--parchment);}
+  /* ---------- center diorama ---------- */
+  #center{position:relative; overflow:hidden; background:#0C161E;}
+  #scene{position:absolute; inset:0; width:100%; height:100%; image-rendering:pixelated;}
+  #table{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center;}
+  #table>*{flex:0 0 auto;} #table{
+    padding:10px 14px 12px;}
+  .fanLabel{font-size:13px; letter-spacing:3px; color:var(--parchment); text-transform:uppercase;
+    text-shadow:2px 2px 0 #000; background:rgba(9,17,23,.72); padding:2px 12px; border:1px solid var(--brass-line);}
+  .fan{display:flex; gap:10px; justify-content:center;}
+  #oppFan{margin-top:6px; min-height:92px;}
+  #playerFan{margin-top:12px; min-height:146px;}
+  /* cards */
+  .card{position:relative; border-radius:7px; flex:0 0 auto; user-select:none;
+    box-shadow:4px 5px 0 rgba(0,0,0,.55);}
+  .card.face{width:104px; height:146px; background:var(--parchment); color:var(--ink);
+    border:3px solid #8A744A; padding:6px 8px;}
+  .card.face .val{font-size:34px; font-weight:bold; line-height:1;}
+  .card.face .suitName{font-size:13px; letter-spacing:2px; text-transform:uppercase; font-weight:bold;}
+  .card.face .bigIcon{position:absolute; inset:34px 0 20px; display:flex; align-items:center; justify-content:center;}
+  .card.face .bigIcon svg{width:56px; height:56px;}
+  .card.face .corner{position:absolute; right:7px; bottom:4px; font-size:19px; font-weight:bold;}
+  .card.face .match{position:absolute; bottom:5px; left:5px; background:var(--teal); color:#fff;
+    font-size:11px; font-weight:bold; letter-spacing:1px; padding:2px 6px; border:2px solid #0E3A37;}
+  .card.face.playable{cursor:pointer;}
+  .card.face.playable:hover{transform:translateY(-6px);}
+  .card.face.selected{outline:4px solid var(--teal-lt); transform:translateY(-14px);
+    box-shadow:0 12px 0 rgba(0,0,0,.45);}
+  .card.back{width:64px; height:90px; background:var(--oxblood); border:3px solid var(--brass);
+    display:flex; align-items:center; justify-content:center;}
+  .card.back .diamond{width:30px; height:30px; border:3px solid var(--parchment);
+    transform:rotate(45deg); display:flex; align-items:center; justify-content:center;}
+  .card.back .diamond span{transform:rotate(-45deg); font-size:15px; font-weight:bold; color:var(--parchment);}
+  .card.back.committed{outline:3px solid var(--brass); transform:translateY(8px);}
+  .card.big{width:118px; height:166px;}
+  .card.big .val{font-size:40px;}
+  .card.big .bigIcon svg{width:66px; height:66px;}
+  .card.bigBack{width:118px; height:166px;}
+  .card.bigBack .diamond{width:48px; height:48px;}
+  .card.bigBack .diamond span{font-size:24px;}
+  /* contract strip */
+  #contractStrip{display:flex; gap:9px; margin-top:10px; align-items:stretch;}
+  .contract{width:104px; background:#EFE0BC; color:var(--ink); border:3px solid #8A744A;
+    padding:5px 7px 6px; text-align:center; box-shadow:3px 4px 0 rgba(0,0,0,.5); position:relative;}
+  .contract .cTurn{font-size:10.5px; letter-spacing:1px; white-space:nowrap; color:#6E5A33; font-weight:bold;}
+  .contract .cSuit{display:flex; align-items:center; justify-content:center; gap:5px;
+    font-size:16px; font-weight:bold; text-transform:uppercase; letter-spacing:1px;}
+  .contract .cSuit svg{width:20px; height:20px;}
+  .contract .cSeals{font-size:14px; letter-spacing:1px; white-space:nowrap; color:var(--oxblood); font-weight:bold;}
+  .contract.active{outline:4px solid var(--brass); transform:translateY(-5px); background:#FFF3D2;}
+  .contract.done{opacity:.55;}
+  .contract.done .cSeals{color:#5E7268;}
+  .contract .cMark{position:absolute; top:2px; right:5px; font-size:14px; font-weight:bold;}
+  /* center comparison */
+  #versus{display:flex; align-items:center; gap:26px; margin-top:8px;}
+  .bid{text-align:center;}
+  .bid .bidLabel{font-size:13px; letter-spacing:3px; text-transform:uppercase; margin-bottom:6px;
+    color:var(--parchment); text-shadow:2px 2px 0 #000; background:rgba(9,17,23,.72);
+    padding:2px 10px; border:1px solid var(--brass-line); display:inline-block;}
+  .bid .str{margin-top:6px; font-size:17px; font-weight:bold; color:var(--parchment);
+    text-shadow:2px 2px 0 #000;}
+  .bid .str b{color:var(--brass); font-size:21px;}
+  #vsBadge{width:74px; text-align:center;}
+  #vsBadge .vs{font-size:30px; font-weight:bold; color:var(--brass); text-shadow:3px 3px 0 #000;}
+  #vsBadge .pot{margin-top:6px; font-size:14px; line-height:1.3; color:var(--parchment);
+    background:rgba(9,17,23,.78); border:2px solid var(--brass-line); padding:6px 4px;}
+  #vsBadge .pot b{color:var(--oxblood-lt); font-size:19px;}
+  #message{margin-top:6px; min-height:30px; font-size:19px; text-align:center; letter-spacing:.5px;
+    color:var(--parchment); text-shadow:2px 2px 0 #000; background:rgba(9,17,23,.72);
+    padding:3px 18px; border:1px solid var(--brass-line); max-width:760px;}
+  #message b{color:var(--brass);}
+  #controls{margin-top:9px; display:flex; gap:14px; align-items:center;}
+  #hint{font-size:13px; color:var(--parch-dim); letter-spacing:1px;
+    background:rgba(9,17,23,.72); padding:3px 10px;}
+  /* ---------- overlays ---------- */
+  .overlay{position:absolute; inset:0; display:none;}
+  .overlay.on{display:block;}
+  #titleOverlay{z-index:5;}
+  #titleScene{position:absolute; inset:0; width:100%; height:100%; image-rendering:pixelated;}
+  #titleInner{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center;
+    padding:44px 60px 26px; background:radial-gradient(ellipse at 50% 30%, rgba(9,17,23,.25), rgba(9,17,23,.78) 78%);}
+  #titleInner .kicker{font-size:16px; letter-spacing:6px; color:var(--teal-lt); text-transform:uppercase;
+    text-shadow:2px 2px 0 #000;}
+  #titleInner h1{font-size:96px; letter-spacing:8px; line-height:1.02; text-align:center;
+    color:var(--parchment); text-shadow:5px 5px 0 #000, 0 0 34px rgba(198,161,91,.35);}
+  #titleInner h1 b{color:var(--brass);}
+  #titleInner .sub{font-size:24px; font-style:italic; color:var(--parch-dim); margin-top:4px;
+    text-shadow:2px 2px 0 #000;}
+  #titleInner .counts{margin-top:16px; font-size:21px; letter-spacing:2px; color:var(--parchment);
+    border:2px solid var(--brass); background:rgba(9,17,23,.85); padding:8px 26px;}
+  #titleInner .counts b{color:var(--brass); font-size:25px;}
+  #titleInner .rulesStrip{margin-top:14px; font-size:16.5px; color:var(--parchment); text-align:center;
+    background:rgba(9,17,23,.85); border:2px dashed var(--brass-line); padding:9px 24px; line-height:1.5;}
+  #titleInner .rulesStrip b{color:var(--teal-lt);}
+  #startBtn{margin-top:18px;}
+  #dossiers{margin-top:auto; display:flex; gap:12px; width:100%; justify-content:center;}
+  .dossier{width:178px; background:rgba(14,25,33,.92); border:2px solid var(--brass-line); padding:8px 10px 9px;}
+  .dossier canvas{width:156px; height:92px; display:block; image-rendering:pixelated; border:2px solid #263A47;}
+  .dossier .dName{font-size:16px; margin-top:6px; line-height:1.15;}
+  .dossier .dDebt{font-size:12px; letter-spacing:2px; color:var(--brass); text-transform:uppercase;}
+  .dossier .dMotive{font-size:12.5px; font-style:italic; color:var(--parch-dim); margin-top:2px; line-height:1.3;}
+  /* terminal + pause panels: table stays visible around them */
+  .panelWrap{position:absolute; inset:0; z-index:6; display:none; align-items:center; justify-content:center;
+    background:rgba(7,13,18,.45);}
+  .panelWrap.on{display:flex;}
+  .panel{width:560px; background:var(--parchment); color:var(--ink); border:5px solid var(--brass);
+    box-shadow:10px 12px 0 rgba(0,0,0,.6); padding:26px 34px 28px; text-align:center;}
+  .panel .stampLine{font-size:14px; letter-spacing:4px; color:#6E5A33; text-transform:uppercase;}
+  .panel h2{font-size:54px; letter-spacing:3px; line-height:1.05; margin:6px 0 4px;}
+  .panel h2.win{color:var(--teal);}
+  .panel h2.lose{color:var(--oxblood);}
+  .panel .fact{font-size:17px; font-style:italic; color:#4A3D24; line-height:1.45;}
+  .panel .finalTotals{display:flex; gap:16px; justify-content:center; margin:16px 0 6px;}
+  .panel .ft{border:3px solid #8A744A; padding:8px 26px; background:#EFE0BC;}
+  .panel .ft .who{font-size:13px; letter-spacing:3px; color:#6E5A33;}
+  .panel .ft .num{font-size:46px; font-weight:bold; line-height:1.1;}
+  .panel .claimed{font-size:15px; color:#4A3D24; margin-top:8px; line-height:1.5;}
+  .panel .row{display:flex; gap:14px; justify-content:center; margin-top:18px;}
+  #selftestOut{position:absolute; left:8px; bottom:8px; z-index:9; font-size:14px; color:#9FE8C8;
+    background:#000; padding:4px 10px; display:none;}
+</style>
+</head>
+<body>
+<div id="stage">
+  <header>
+    <div class="brand">MIDNIGHT <b>LEDGER</b></div>
+    <div class="scope"><b>24</b> cards · <b>4</b> suits · <b>6</b> rivals · <b>36</b> contracts</div>
+    <div class="spacer"></div>
+    <div class="where" id="whereBox">DEBT <b>1 / 6</b> · TURN <b>1 / 6</b></div>
+    <button class="btn ghost" id="pauseBtn" type="button">Pause</button>
+  </header>
+
+  <div id="main">
+    <aside class="rail" id="leftRail">
+      <h3>Creditor Dossier</h3>
+      <canvas id="portrait" width="92" height="75"></canvas>
+      <div id="rivalName">—</div>
+      <div id="rivalMotive">—</div>
+      <div id="rivalTendency">Tendency: <b>—</b></div>
+      <div id="ladder">
+        <h3>Six Debts Before Dawn</h3>
+        <div id="rungs"></div>
+      </div>
+    </aside>
+
+    <section id="center">
+      <canvas id="scene" width="400" height="372"></canvas>
+      <div id="table">
+        <div class="fanLabel" id="oppLabel">Rival hand — bid committed, face down</div>
+        <div class="fan" id="oppFan"></div>
+        <div id="contractStrip"></div>
+        <div id="versus">
+          <div class="bid">
+            <div class="bidLabel">Your bid</div>
+            <div id="yourBid"></div>
+            <div class="str" id="yourStr"></div>
+          </div>
+          <div id="vsBadge">
+            <div class="vs">VS</div>
+            <div class="pot" id="potBox">Contract<br><b>—</b></div>
+          </div>
+          <div class="bid">
+            <div class="bidLabel" id="rivalBidLabel">Rival bid</div>
+            <div id="rivalBid"></div>
+            <div class="str" id="rivalStr"></div>
+          </div>
+        </div>
+        <div id="message">—</div>
+        
+        <div class="fan" id="playerFan"></div>
+        <div id="controls">
+          <button class="btn" id="confirmBtn" type="button">Confirm bid</button>
+          <span id="hint">← → select · Enter confirm · Esc pause</span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="rail" id="rightRail">
+      <h3>Seal Ledger</h3>
+      <div class="totals">
+        <div class="total you"><div class="who">YOU</div><div class="num" id="youTotal">0</div><div class="unit">SEALS</div></div>
+        <div class="total house"><div class="who">HOUSE</div><div class="num" id="houseTotal">0</div><div class="unit">SEALS</div></div>
+      </div>
+      <div id="receipts"><h3>Turn Receipts</h3><div id="receiptList"></div></div>
+      <div id="remaining"></div>
+      <div id="rulesBox">
+        <b>How a turn settles:</b> strength = card value <b>+2</b> if its suit matches the
+        contract. Higher strength takes the seals; a tie pays nobody.
+        After 6 turns the higher total wins — <b>a tied total is a house win.</b>
+      </div>
+    </aside>
+  </div>
+
+  <div class="overlay" id="titleOverlay">
+    <canvas id="titleScene" width="640" height="400"></canvas>
+    <div id="titleInner">
+      <div class="kicker">Six debts before dawn</div>
+      <h1>MIDNIGHT<br><b>LEDGER</b></h1>
+      <div class="sub">Outbid six underworld creditors with a shrinking hand.</div>
+      <div class="counts"><b>24</b> cards · <b>4</b> suits · <b>6</b> rivals · <b>36</b> campaign contracts</div>
+      <div class="rulesStrip">
+        Each turn the rival commits a hidden card first. You answer.<br>
+        Strength = value <b>+2</b> for matching the contract suit. Higher takes the seals.<br>
+        Six turns per debt — win the seal count, or the house keeps your name in the book.
+      </div>
+      <button class="btn big" id="startBtn" type="button">Open the ledger</button>
+      <div id="dossiers"></div>
+    </div>
+  </div>
+
+  <div class="panelWrap" id="endWrap">
+    <div class="panel">
+      <div class="stampLine" id="endKicker">Ledger entry closed</div>
+      <h2 id="endTitle">CASE WON</h2>
+      <div class="fact" id="endFact"></div>
+      <div class="finalTotals">
+        <div class="ft"><div class="who">YOU</div><div class="num" id="endYou">0</div></div>
+        <div class="ft"><div class="who">HOUSE</div><div class="num" id="endHouse">0</div></div>
+      </div>
+      <div class="claimed" id="endClaimed"></div>
+      <div class="row">
+        <button class="btn big" id="endPrimary" type="button">Continue</button>
+        <button class="btn ghost" id="endTitle2" type="button">Title</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="panelWrap" id="pauseWrap">
+    <div class="panel">
+      <div class="stampLine">The lamp still burns</div>
+      <h2>PAUSED</h2>
+      <div class="fact">The rival waits. The debt does not grow while you breathe.</div>
+      <div class="row">
+        <button class="btn big" id="resumeBtn" type="button">Resume</button>
+        <button class="btn ghost" id="quitBtn" type="button">Quit to title</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="selftestOut"></div>
+</div>
+
+<script>
+"use strict";
+/* ================= data ================= */
+const SUITS = [
+  { id:"key",   name:"Key",   color:"#9A742F", bright:"#C6A15B" },
+  { id:"eye",   name:"Eye",   color:"#2C6B66", bright:"#57A79F" },
+  { id:"bell",  name:"Bell",  color:"#922F42", bright:"#C04A5E" },
+  { id:"quill", name:"Quill", color:"#4A6B8A", bright:"#8FB2D4" },
+];
+const RIVALS = [
+  { name:"Mara Voss",       debt:"The Rent Debt",    motive:"“Collects rent on secrets.”",
+    tendency:"Suit-matcher", coat:"#922F42", coatDk:"#5E1E2B", skin:"#D9A066", hat:"wide",  w:{match:3.2, high:0.4, save:0.2} },
+  { name:"Old Fenwick",     debt:"The Dock Debt",    motive:"“Never bluffs twice.”",
+    tendency:"High bidder",  coat:"#397D78", coatDk:"#24534F", skin:"#C98B5A", hat:"cap",   w:{match:0.7, high:2.6, save:0.0} },
+  { name:"The Cartographer",debt:"The Map Debt",     motive:"“Maps every debt twice.”",
+    tendency:"Conserver",    coat:"#4A6B8A", coatDk:"#2E465C", skin:"#E0B184", hat:"hood",  w:{match:1.2, high:-0.6, save:2.4} },
+  { name:"Sister Bellamy",  debt:"The Chapel Debt",  motive:"“Rings the due bell herself.”",
+    tendency:"Suit-matcher", coat:"#6E5A33", coatDk:"#463A20", skin:"#B87A4E", hat:"veil",  w:{match:3.6, high:0.2, save:0.6} },
+  { name:"Casper Quill",    debt:"The Forgery Debt", motive:"“Forges nothing but signatures.”",
+    tendency:"High bidder",  coat:"#3A3A5E", coatDk:"#24243C", skin:"#E8C39A", hat:"top",   w:{match:0.9, high:3.0, save:0.0} },
+  { name:"Madame Ledger",   debt:"The Final Debt",   motive:"“Owns the book. All of it.”",
+    tendency:"Balanced",     coat:"#1B2E3A", coatDk:"#0E1921", skin:"#D9A066", hat:"crown", w:{match:2.2, high:1.4, save:1.0} },
+];
+const CAMPAIGN_SEED = 20261218;
+
+/* suit icons: small original stroke drawings */
+function suitIcon(suit, size){
+  const c = suit.bright;
+  const paths = {
+    key:   '<circle cx="15" cy="15" r="8"/><path d="M21 21 L38 38 M31 31 L38 26 M35 35 L41 30"/>',
+    eye:   '<path d="M4 24 Q24 6 44 24 Q24 42 4 24 Z"/><circle cx="24" cy="24" r="7" fill="'+c+'" stroke="none"/>',
+    bell:  '<path d="M24 6 L24 10 M14 34 Q14 14 24 12 Q34 14 34 34 L38 40 L10 40 Z"/><circle cx="24" cy="44" r="3.4" fill="'+c+'" stroke="none"/>',
+    quill: '<path d="M38 6 Q14 12 10 38 L8 44 L15 41 Q38 34 40 12 Z"/><path d="M12 40 Q24 26 36 12"/>',
+  };
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 48 48" fill="none" stroke="'+c+
+    '" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[suit.id]+'</svg>';
+}
+
+/* ================= deterministic RNG ================= */
+function mulberry32(seed){
+  let a = seed >>> 0;
+  return function(){
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function shuffled(arr, rng){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(rng() * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+/* ================= encounter logic (pure, UI-free) =================
+   One encounter = 6 turns. Shared 24-card deck, 5 dealt each,
+   hands replenished after turns 1-5. The rival commits a hidden
+   card at the start of every turn, before the player picks.   */
+function newEncounter(encIdx){
+  const rng = mulberry32(CAMPAIGN_SEED + encIdx * 1013);
+  const deck = [];
+  for (let s = 0; s < 4; s++) for (let v = 1; v <= 6; v++) deck.push({suit:s, value:v});
+  const cards = shuffled(deck, rng);
+  const rewards = shuffled([1,2,3,1,2,3], rng);
+  const contracts = rewards.map(r => ({ suit: Math.floor(rng() * 4), seals: r }));
+  const st = {
+    encIdx, rngState: null, rng,
+    deck: cards.slice(10),
+    playerHand: cards.slice(0, 5),
+    rivalHand: cards.slice(5, 10),
+    contracts, turn: 0,               // 0..5, contract index = turn
+    you: 0, house: 0, receipts: [],
+    committed: null,                  // rival's hidden card this turn
+    over: false, won: false,
+  };
+  commitRival(st);
+  return st;
+}
+function strength(card, contract){
+  return card.value + (card.suit === contract.suit ? 2 : 0);
+}
+function commitRival(st){
+  /* Rival chooses by profile tendency + seeded noise, before seeing the player's pick. */
+  const rival = RIVALS[st.encIdx];
+  const contract = st.contracts[st.turn];
+  let best = 0, bestScore = -Infinity;
+  st.rivalHand.forEach((card, i) => {
+    const match = card.suit === contract.suit ? 1 : 0;
+    let score = rival.w.match * match
+              + rival.w.high * (card.value / 6)
+              + st.rng() * 0.9;
+    if (rival.w.save > 0){
+      /* conservers hold strong cards back for fat contracts */
+      score -= rival.w.save * (card.value / 6) * (contract.seals === 3 ? -0.4 : 1);
+    }
+    if (score > bestScore){ bestScore = score; best = i; }
+  });
+  st.committed = st.rivalHand.splice(best, 1)[0];
+}
+function playTurn(st, pickIdx){
+  /* Resolve one full turn. Returns the receipt. Mutates st. */
+  const contract = st.contracts[st.turn];
+  const mine = st.playerHand.splice(pickIdx, 1)[0];
+  const theirs = st.committed;
+  const myStr = strength(mine, contract);
+  const theirStr = strength(theirs, contract);
+  let result = "tie";
+  if (myStr > theirStr){ st.you += contract.seals; result = "win"; }
+  else if (theirStr > myStr){ st.house += contract.seals; result = "lose"; }
+  const receipt = { turn: st.turn + 1, contract, mine, theirs, myStr, theirStr, result };
+  st.receipts.push(receipt);
+  st.turn++;
+  if (st.turn >= 6){
+    st.over = true;
+    st.won = st.you > st.house;      // tied total = house win, by the house rule
+    st.committed = null;
+  } else {
+    /* replenish both hands from the shared deck (turns 1-5) */
+    st.playerHand.push(st.deck.pop());
+    st.rivalHand.push(st.deck.pop());
+    commitRival(st);
+  }
+  return receipt;
+}
+function cloneEncounter(st){
+  /* rng is a closure; re-derive an identical stream by replaying is overkill —
+     for search we re-create the encounter and replay the same picks instead. */
+  return st;
+}
+function simulate(encIdx, picks){
+  const st = newEncounter(encIdx);
+  for (const p of picks) playTurn(st, p);
+  return st;
+}
+function searchPicks(encIdx, wantWin){
+  /* Depth-first search over legal pick sequences (staging/selftest only):
+     finds a genuine line of play that wins (or loses) this encounter. */
+  const picks = [];
+  function dfs(){
+    if (picks.length === 6){
+      const st = simulate(encIdx, picks);
+      return wantWin ? st.won : !st.won;
+    }
+    /* try strongest-looking picks first when hunting a win, weakest for a loss */
+    const st = simulate(encIdx, picks);
+    const contract = st.contracts[st.turn];
+    const order = st.playerHand.map((c, i) => i).sort((a, b) =>
+      wantWin ? strength(st.playerHand[b], contract) - strength(st.playerHand[a], contract)
+              : strength(st.playerHand[a], contract) - strength(st.playerHand[b], contract));
+    for (const i of order){
+      picks.push(i);
+      if (dfs()) return true;
+      picks.pop();
+    }
+    return false;
+  }
+  return dfs() ? picks.slice() : null;
+}
+
+/* ================= retro low-poly 3D diorama =================
+   Hand-rolled flat-shaded polygon scene drawn to a low-resolution
+   canvas (400x372) and upscaled with image-rendering:pixelated, so
+   chunky texels and stair-stepped edges are part of the look.
+   Cards and text live in a crisp DOM layer above it.            */
+const BAYER = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+function poly(ctx, pts, fill){
+  ctx.fillStyle = fill;
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+  ctx.closePath(); ctx.fill();
+}
+function box3(ctx, x, y, w, h, d, top, left, right){
+  /* chunky isometric-ish box: front face + top + side */
+  poly(ctx, [[x,y],[x+w,y],[x+w,y+h],[x,y+h]], left);
+  poly(ctx, [[x,y],[x+d,y-d],[x+w+d,y-d],[x+w,y]], top);
+  poly(ctx, [[x+w,y],[x+w+d,y-d],[x+w+d,y+h-d],[x+w,y+h]], right);
+}
+function dither(ctx, x, y, w, h, color, density){
+  ctx.fillStyle = color;
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++)
+    if (BAYER[j & 3][i & 3] < density) ctx.fillRect(x + i, y + j, 1, 1);
+}
+function drawBust(ctx, rival, cx, cy, s){
+  /* low-poly seated creditor: shoulders, head, hat variant, flat shade steps */
+  const coat = rival.coat, dk = rival.coatDk, skin = rival.skin;
+  poly(ctx, [[cx-34*s,cy+52*s],[cx-26*s,cy+16*s],[cx-10*s,cy+8*s],[cx+10*s,cy+8*s],[cx+26*s,cy+16*s],[cx+34*s,cy+52*s]], coat);
+  poly(ctx, [[cx,cy+8*s],[cx+10*s,cy+8*s],[cx+26*s,cy+16*s],[cx+34*s,cy+52*s],[cx,cy+52*s]], dk);
+  poly(ctx, [[cx-7*s,cy+10*s],[cx,cy+30*s],[cx+7*s,cy+10*s]], "#E8D8B4");       // shirt V
+  poly(ctx, [[cx-2*s,cy+16*s],[cx+2*s,cy+16*s],[cx+1*s,cy+30*s],[cx-1*s,cy+30*s]], "#922F42"); // tie
+  poly(ctx, [[cx-11*s,cy-16*s],[cx+11*s,cy-16*s],[cx+9*s,cy+6*s],[cx-9*s,cy+6*s]], skin);       // head
+  poly(ctx, [[cx,cy-16*s],[cx+11*s,cy-16*s],[cx+9*s,cy+6*s],[cx,cy+6*s]], shade(skin, -28));
+  ctx.fillStyle = "#111C24";
+  ctx.fillRect(cx-7*s, cy-6*s, 3*s, 2*s); ctx.fillRect(cx+4*s, cy-6*s, 3*s, 2*s); // eyes
+  ctx.fillRect(cx-3*s, cy+1*s, 6*s, 1.6*s);                                       // mouth
+  if (rival.hat === "wide"){
+    poly(ctx, [[cx-20*s,cy-15*s],[cx+20*s,cy-15*s],[cx+15*s,cy-11*s],[cx-15*s,cy-11*s]], dk);
+    poly(ctx, [[cx-11*s,cy-15*s],[cx-8*s,cy-27*s],[cx+8*s,cy-27*s],[cx+11*s,cy-15*s]], coat);
+  } else if (rival.hat === "cap"){
+    poly(ctx, [[cx-12*s,cy-14*s],[cx-9*s,cy-23*s],[cx+9*s,cy-23*s],[cx+12*s,cy-14*s]], coat);
+    poly(ctx, [[cx-12*s,cy-14*s],[cx+16*s,cy-14*s],[cx+16*s,cy-11*s],[cx-12*s,cy-11*s]], dk);
+  } else if (rival.hat === "hood"){
+    poly(ctx, [[cx-15*s,cy+10*s],[cx-16*s,cy-18*s],[cx,cy-28*s],[cx+16*s,cy-18*s],[cx+15*s,cy+10*s],[cx+10*s,cy+2*s],[cx+10*s,cy-14*s],[cx-10*s,cy-14*s],[cx-10*s,cy+2*s]], dk);
+  } else if (rival.hat === "veil"){
+    poly(ctx, [[cx-13*s,cy-16*s],[cx+13*s,cy-16*s],[cx+15*s,cy+14*s],[cx+9*s,cy+14*s],[cx+9*s,cy-12*s],[cx-9*s,cy-12*s],[cx-9*s,cy+14*s],[cx-15*s,cy+14*s]], dk);
+    poly(ctx, [[cx-13*s,cy-16*s],[cx-8*s,cy-26*s],[cx+8*s,cy-26*s],[cx+13*s,cy-16*s]], coat);
+  } else if (rival.hat === "top"){
+    poly(ctx, [[cx-17*s,cy-15*s],[cx+17*s,cy-15*s],[cx+14*s,cy-11*s],[cx-14*s,cy-11*s]], "#111C24");
+    poly(ctx, [[cx-10*s,cy-15*s],[cx-10*s,cy-34*s],[cx+10*s,cy-34*s],[cx+10*s,cy-15*s]], "#1B2E3A");
+    poly(ctx, [[cx-10*s,cy-19*s],[cx+10*s,cy-19*s],[cx+10*s,cy-15*s],[cx-10*s,cy-15*s]], "#C6A15B");
+  } else { /* crown circlet */
+    poly(ctx, [[cx-12*s,cy-15*s],[cx+12*s,cy-15*s],[cx+12*s,cy-10*s],[cx-12*s,cy-10*s]], "#C6A15B");
+    ctx.fillStyle = "#922F42"; ctx.fillRect(cx-2*s, cy-14*s, 4*s, 3*s);
+    poly(ctx, [[cx-14*s,cy-10*s],[cx-11*s,cy-10*s],[cx-11*s,cy+16*s],[cx-15*s,cy+16*s]], "#2A2A2A"); // hair
+    poly(ctx, [[cx+11*s,cy-10*s],[cx+14*s,cy-10*s],[cx+15*s,cy+16*s],[cx+11*s,cy+16*s]], "#2A2A2A");
+  }
+}
+function shade(hex, amt){
+  const n = parseInt(hex.slice(1), 16);
+  const r = Math.max(0, Math.min(255, (n >> 16) + amt));
+  const g = Math.max(0, Math.min(255, ((n >> 8) & 255) + amt));
+  const b = Math.max(0, Math.min(255, (n & 255) + amt));
+  return "rgb(" + r + "," + g + "," + b + ")";
+}
+function drawScene(ctx, W, H, view){
+  /* view: {encIdx, contracts, turn, you, house, cleared} — props mirror real state */
+  const u = W / 400, v = H / 372;
+  ctx.save(); ctx.scale(u, v);
+  /* back wall: paneled midnight with wainscot line */
+  ctx.fillStyle = "#132029"; ctx.fillRect(0, 0, 400, 372);
+  ctx.fillStyle = "#182B37";
+  for (let i = 0; i < 8; i++) ctx.fillRect(i * 50 + 4, 6, 42, 150);
+  ctx.fillStyle = "#0E1921"; ctx.fillRect(0, 158, 400, 10);
+  ctx.fillStyle = "#6E5A33"; ctx.fillRect(0, 156, 400, 2);
+  /* window with moon, upper left */
+  box3(ctx, 14, 16, 52, 74, 5, "#24534F", "#0B1A24", "#16303C");
+  ctx.fillStyle = "#1D3A4A"; ctx.fillRect(18, 20, 44, 66);
+  ctx.fillStyle = "#E8D8B4"; ctx.beginPath(); ctx.arc(48, 38, 9, 0, 7); ctx.fill();
+  ctx.fillStyle = "#1D3A4A"; ctx.beginPath(); ctx.arc(53, 35, 8, 0, 7); ctx.fill();
+  ctx.fillStyle = "#C9B78C";
+  [[24,30],[34,52],[26,70],[56,64],[40,80]].forEach(p => ctx.fillRect(p[0], p[1], 2, 2));
+  ctx.fillStyle = "#0B1218"; ctx.fillRect(38, 20, 3, 66); ctx.fillRect(18, 50, 44, 3);
+  /* bookshelf, upper right */
+  box3(ctx, 322, 14, 64, 96, 6, "#463A20", "#2E2413", "#3A2E18");
+  const bookCols = ["#922F42","#397D78","#C6A15B","#4A6B8A","#6E5A33","#5E1E2B"];
+  for (let shelf = 0; shelf < 3; shelf++){
+    const y = 22 + shelf * 30;
+    for (let i = 0; i < 7; i++){
+      const bw = 6 + ((i * 7 + shelf * 3) % 3);
+      ctx.fillStyle = bookCols[(i + shelf * 2) % bookCols.length];
+      ctx.fillRect(326 + i * 8.4, y + (i % 2) * 2, bw, 22 - (i % 2) * 2);
+    }
+    ctx.fillStyle = "#463A20"; ctx.fillRect(324, y + 23, 60, 4);
+  }
+  /* contract board behind the rival: pinned contract cards = the real track */
+  box3(ctx, 118, 12, 164, 62, 5, "#5E4A26", "#3A2E18", "#463A20");
+  ctx.fillStyle = "#24382E"; ctx.fillRect(122, 16, 156, 54);
+  if (view.contracts){
+    view.contracts.forEach((c, i) => {
+      const x = 128 + i * 25.4, y = 24 + (i % 2) * 4;
+      const done = i < view.turn, active = i === view.turn && !view.over;
+      ctx.fillStyle = done ? "#8A7A55" : (active ? "#FFF3D2" : "#E8D8B4");
+      ctx.fillRect(x, y, 21, 34);
+      ctx.fillStyle = SUITS[c.suit].bright; ctx.fillRect(x + 3, y + 4, 15, 5);
+      ctx.fillStyle = "#922F42";
+      for (let s = 0; s < c.seals; s++){ ctx.beginPath(); ctx.arc(x + 6 + s * 5, y + 26, 2.2, 0, 7); ctx.fill(); }
+      ctx.fillStyle = "#C04A5E"; ctx.fillRect(x + 9, y - 3, 3, 5);   // pin
+      if (active){ ctx.strokeStyle = "#C6A15B"; ctx.lineWidth = 2; ctx.strokeRect(x - 1, y - 1, 23, 36); }
+    });
+  }
+  /* six campaign plaques on the wall */
+  for (let i = 0; i < 6; i++){
+    const x = 104 + i * 37, y = 334;
+    const cleared = i < view.cleared, now = i === view.encIdx && !view.over;
+    poly(ctx, [[x+11,y],[x+22,y+9],[x+22,y+24],[x+11,y+33],[x,y+24],[x,y+9]], cleared ? "#922F42" : "#1B2E3A");
+    ctx.strokeStyle = now ? "#57A79F" : "#C6A15B"; ctx.lineWidth = now ? 2.4 : 1.4;
+    ctx.beginPath();
+    ctx.moveTo(x+11,y); ctx.lineTo(x+22,y+9); ctx.lineTo(x+22,y+24); ctx.lineTo(x+11,y+33);
+    ctx.lineTo(x,y+24); ctx.lineTo(x,y+9); ctx.closePath(); ctx.stroke();
+    ctx.fillStyle = cleared ? "#E8D8B4" : "#C9B78C";
+    ctx.font = "bold 11px Georgia"; ctx.textAlign = "center";
+    ctx.fillText(cleared ? "✓" : String(i + 1), x + 11, y + 21);
+  }
+  /* rival bust across the table */
+  drawBust(ctx, RIVALS[view.encIdx], 200, 140, 1.45);
+  /* desk: big flat-shaded trapezoid with front face */
+  poly(ctx, [[8,372],[52,196],[348,196],[392,372]], "#3A2E18");
+  poly(ctx, [[52,196],[348,196],[392,372],[8,372]], "#4A3A20");
+  poly(ctx, [[66,214],[334,214],[366,344],[34,344]], "#5E4A26");           // desk top inset
+  poly(ctx, [[96,232],[304,232],[326,326],[74,326]], "#24534F");           // baize cloth
+  poly(ctx, [[96,232],[304,232],[310,252],[90,252]], "#2C6B66");
+  ctx.strokeStyle = "#C6A15B"; ctx.lineWidth = 1.6;
+  ctx.strokeRect(84, 224, 232, 108);
+  /* lamp, left, with hard cone + Bayer-dithered falloff */
+  poly(ctx, [[58,150],[150,300],[210,300],[84,150]], "rgba(232,216,180,0.13)");
+  dither(ctx, 96, 210, 90, 70, "rgba(232,216,180,0.20)", 5);
+  box3(ctx, 40, 196, 34, 8, 5, "#8A744A", "#6E5A33", "#463A20");
+  ctx.fillStyle = "#6E5A33"; ctx.fillRect(54, 152, 5, 46);
+  poly(ctx, [[38,152],[76,152],[66,128],[48,128]], "#24534F");
+  poly(ctx, [[48,128],[66,128],[76,152],[57,152]], "#397D78");
+  ctx.fillStyle = "#FFF3D2"; ctx.beginPath(); ctx.arc(57, 150, 6, 0, 7); ctx.fill();
+  /* dossier stacks + ledger book, right */
+  box3(ctx, 322, 238, 52, 10, 7, "#E8D8B4", "#C9B78C", "#A8935F");
+  box3(ctx, 326, 226, 46, 10, 7, "#EFE0BC", "#C9B78C", "#A8935F");
+  box3(ctx, 330, 214, 40, 10, 7, "#922F42", "#5E1E2B", "#463A20");
+  box3(ctx, 318, 272, 58, 14, 8, "#5E1E2B", "#922F42", "#3A2E18");        // ledger
+  ctx.fillStyle = "#E8D8B4"; ctx.fillRect(326, 266, 42, 7);
+  ctx.fillStyle = "#C6A15B"; ctx.fillRect(342, 268, 10, 3);
+  /* seal stamp + inkwell, left foreground */
+  box3(ctx, 26, 300, 30, 9, 6, "#8A744A", "#6E5A33", "#463A20");
+  ctx.fillStyle = "#3A2E18"; ctx.fillRect(38, 282, 6, 20);
+  ctx.fillStyle = "#922F42"; ctx.beginPath(); ctx.arc(41, 279, 7, 0, 7); ctx.fill();
+  box3(ctx, 64, 316, 18, 14, 5, "#1B2E3A", "#111C24", "#0B1218");
+  ctx.fillStyle = "#0B1218"; ctx.beginPath(); ctx.arc(73, 316, 6, 0, 7); ctx.fill();
+  /* seal coin stacks reflect the real totals */
+  function coinStack(cx, baseY, n, color, dk){
+    for (let i = 0; i < Math.min(n, 12); i++){
+      const y = baseY - i * 5;
+      ctx.fillStyle = dk; ctx.fillRect(cx - 11, y - 4, 22, 5);
+      ctx.fillStyle = color; ctx.beginPath(); ctx.ellipse(cx, y - 4, 11, 3.6, 0, 0, 7); ctx.fill();
+    }
+    if (n === 0){ ctx.strokeStyle = "#6E5A33"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.ellipse(cx, baseY - 2, 11, 3.6, 0, 0, 7); ctx.stroke(); }
+  }
+  coinStack(46, 354, view.you, "#57A79F", "#24534F");
+  coinStack(356, 354, view.house, "#C04A5E", "#5E1E2B");
+  /* scattered papers + a second small stack for density */
+  poly(ctx, [[120,338],[158,334],[162,352],[124,356]], "#C9B78C");
+  poly(ctx, [[238,340],[272,336],[276,352],[242,356]], "#B8A678");
+  box3(ctx, 20, 240, 40, 9, 6, "#C9B78C", "#A8935F", "#8A744A");
+  box3(ctx, 24, 230, 34, 9, 6, "#E8D8B4", "#C9B78C", "#A8935F");
+  /* vignette dither in the corners */
+  dither(ctx, 0, 0, 70, 60, "rgba(0,0,0,0.55)", 6);
+  dither(ctx, 330, 0, 70, 60, "rgba(0,0,0,0.55)", 6);
+  ctx.restore();
+}
+
+/* ================= UI state ================= */
+const $ = id => document.getElementById(id);
+const G = {
+  screen: "title",        // title | play
+  encIdx: 0, cleared: 0,
+  st: null,               // current encounter state
+  phase: "pick",          // pick | reveal | over
+  selected: 0,
+  lastReceipt: null,
+  paused: false,
+};
+function cardFaceHTML(card, opts){
+  opts = opts || {};
+  const suit = SUITS[card.suit];
+  const match = opts.contract && card.suit === opts.contract.suit;
+  return '<div class="val" style="color:' + suit.color + '">' + card.value + '</div>' +
+    '<div class="suitName" style="color:' + suit.color + '">' + suit.name + '</div>' +
+    (match ? '<div class="match">+2 MATCH</div>' : '') +
+    '<div class="bigIcon">' + suitIcon(suit, 56) + '</div>' +
+    '<div class="corner" style="color:' + suit.color + '">' + card.value + '</div>';
+}
+function cardBackHTML(big){
+  return '<div class="diamond"><span>ML</span></div>';
+}
+function render(){
+  const st = G.st, rival = RIVALS[G.encIdx];
+  const contract = st ? st.contracts[Math.min(st.turn, 5)] : null;
+  /* header + rails */
+  $("whereBox").innerHTML = "DEBT <b>" + (G.encIdx + 1) + " / 6</b> · TURN <b>" +
+    (st ? Math.min(st.turn + 1, 6) : 1) + " / 6</b>";
+  $("rivalName").textContent = rival.name;
+  $("rivalMotive").textContent = rival.motive + " " + rival.debt + ".";
+  $("rivalTendency").innerHTML = "Tendency: <b>" + rival.tendency + "</b>";
+  $("rungs").innerHTML = RIVALS.map((r, i) =>
+    '<div class="rung' + (i < G.cleared ? " done" : i === G.encIdx ? " now" : "") + '">' +
+    '<span class="seal">' + (i < G.cleared ? "✓" : i + 1) + '</span><span>' + r.name + '</span>' +
+    '<span class="debt">' + r.debt.replace("The ", "").replace(" Debt", "") + '</span></div>').join("");
+  const pctx = $("portrait").getContext("2d");
+  pctx.fillStyle = "#132029"; pctx.fillRect(0, 0, 92, 75);
+  pctx.fillStyle = "#1B2E3A"; pctx.fillRect(6, 6, 80, 63);
+  drawBust(pctx, rival, 46, 34, 0.78);
+  /* totals + receipts */
+  $("youTotal").textContent = st ? st.you : 0;
+  $("houseTotal").textContent = st ? st.house : 0;
+  const rec = st ? st.receipts : [];
+  let recHTML = rec.map(r =>
+    '<div class="receipt ' + r.result + '"><span>T' + r.turn + '</span>' +
+    '<span>' + SUITS[r.mine.suit].name + r.mine.value + '·' + r.myStr + ' vs ' +
+    SUITS[r.theirs.suit].name + r.theirs.value + '·' + r.theirStr + '</span>' +
+    '<span class="stamp">' + (r.result === "win" ? "+" + r.contract.seals + " YOU"
+      : r.result === "lose" ? "+" + r.contract.seals + " HOUSE" : "TIE") + '</span></div>').join("");
+  for (let i = rec.length; i < 6; i++)
+    recHTML += '<div class="receipt empty"><span>T' + (i + 1) + '</span><span>awaiting settlement…</span></div>';
+  $("receiptList").innerHTML = recHTML;
+  const left = st ? st.contracts.slice(st.turn).reduce((a, c) => a + c.seals, 0) : 12;
+  $("remaining").innerHTML = st
+    ? "Seals still on the table: <b>" + left + "</b><br>Cards left in deck: <b>" + st.deck.length +
+      "</b> of 24<br>Contracts settled: <b>" + st.receipts.length + " / 6</b>"
+    : "";
+  /* scene */
+  drawScene($("scene").getContext("2d"), 400, 372, {
+    encIdx: G.encIdx, contracts: st ? st.contracts : null,
+    turn: st ? st.turn : 0, you: st ? st.you : 0, house: st ? st.house : 0,
+    cleared: G.cleared, over: st ? st.over : false,
+  });
+  if (!st) return;
+  /* opponent fan: backs; the committed card sits raised */
+  $("oppLabel").textContent = rival.name + " — " + (G.phase === "pick"
+    ? "bid committed, face down" : "bid revealed");
+  $("oppFan").innerHTML = st.rivalHand.map(() =>
+    '<div class="card back">' + cardBackHTML() + '</div>').join("") +
+    (st.committed && G.phase === "pick"
+      ? '<div class="card back committed">' + cardBackHTML() + '</div>' : "");
+  /* contract strip */
+  $("contractStrip").innerHTML = st.contracts.map((c, i) => {
+    const r = st.receipts[i];
+    const cls = i === st.turn && !st.over ? "active" : i < st.turn ? "done" : "";
+    const mark = r ? (r.result === "win" ? '<span class="cMark" style="color:#2C6B66">✓</span>'
+      : r.result === "lose" ? '<span class="cMark" style="color:#922F42">✗</span>'
+      : '<span class="cMark" style="color:#6E5A33">=</span>') : "";
+    return '<div class="contract ' + cls + '">' + mark +
+      '<div class="cTurn">CONTRACT ' + (i + 1) + '</div>' +
+      '<div class="cSuit" style="color:' + SUITS[c.suit].color + '">' + suitIcon(SUITS[c.suit], 20) +
+      SUITS[c.suit].name + '</div>' +
+      '<div class="cSeals">' + "●".repeat(c.seals) + " " + c.seals + (c.seals > 1 ? " seals" : " seal") + '</div></div>';
+  }).join("");
+  /* center bids */
+  const selCard = st.playerHand[G.selected];
+  if (G.phase === "pick"){
+    $("yourBid").innerHTML = '<div class="card face big">' + cardFaceHTML(selCard, {contract}) + '</div>';
+    $("yourStr").innerHTML = "strength <b>" + strength(selCard, contract) + "</b>" +
+      (selCard.suit === contract.suit ? " (" + selCard.value + "+2 match)" : "");
+    $("rivalBid").innerHTML = '<div class="card back bigBack">' + cardBackHTML(true) + '</div>';
+    $("rivalStr").innerHTML = "committed · hidden";
+    $("potBox").innerHTML = SUITS[contract.suit].name + " contract<br><b>" + contract.seals +
+      (contract.seals > 1 ? " seals" : " seal") + "</b>";
+    $("message").innerHTML = "<b>" + rival.name + "</b> has committed. Answer the " +
+      "<b>" + SUITS[contract.suit].name + "</b> contract — matching suit earns <b>+2</b>.";
+    $("confirmBtn").textContent = "Confirm bid";
+    $("confirmBtn").disabled = false;
+  } else if (G.phase === "reveal" && G.lastReceipt){
+    const r = G.lastReceipt;
+    $("yourBid").innerHTML = '<div class="card face big">' + cardFaceHTML(r.mine, {contract: r.contract}) + '</div>';
+    $("yourStr").innerHTML = "strength <b>" + r.myStr + "</b>";
+    $("rivalBid").innerHTML = '<div class="card face big">' + cardFaceHTML(r.theirs, {contract: r.contract}) + '</div>';
+    $("rivalStr").innerHTML = "strength <b>" + r.theirStr + "</b>";
+    $("potBox").innerHTML = SUITS[r.contract.suit].name + " contract<br><b>" + r.contract.seals +
+      (r.contract.seals > 1 ? " seals" : " seal") + "</b>";
+    $("message").innerHTML = r.result === "win"
+      ? "Your <b>" + SUITS[r.mine.suit].name + " " + r.mine.value + "</b> takes the contract — <b>+" +
+        r.contract.seals + " seals</b> stamped in your column."
+      : r.result === "lose"
+      ? rival.name + "'s <b>" + SUITS[r.theirs.suit].name + " " + r.theirs.value +
+        "</b> outbids you — <b>+" + r.contract.seals + " seals</b> to the house."
+      : "Dead even at <b>" + r.myStr + "</b>. The contract pays nobody.";
+    $("confirmBtn").textContent = st.over ? "See the settlement" : "Next contract";
+    $("confirmBtn").disabled = false;
+  }
+  /* player fan */
+  $("playerFan").innerHTML = st.playerHand.map((card, i) =>
+    '<div class="card face' + (G.phase === "pick" ? " playable" : "") +
+    (i === G.selected && G.phase === "pick" ? " selected" : "") +
+    '" data-i="' + i + '" role="button" aria-label="' + SUITS[card.suit].name + " " + card.value + '">' +
+    cardFaceHTML(card, {contract}) + '</div>').join("");
+  document.querySelectorAll("#playerFan .card").forEach(el => {
+    el.addEventListener("click", () => {
+      if (G.phase !== "pick" || G.paused) return;
+      const i = Number(el.dataset.i);
+      if (i === G.selected) confirmPick();       // click again to confirm
+      else { G.selected = i; render(); }
+    });
+  });
+}
+
+/* ================= flow ================= */
+function startEncounter(encIdx){
+  G.encIdx = encIdx;
+  G.st = newEncounter(encIdx);
+  G.phase = "pick"; G.selected = 0; G.lastReceipt = null;
+  $("endWrap").classList.remove("on");
+  render();
+}
+function startCampaign(){
+  G.cleared = 0; G.screen = "play";
+  $("titleOverlay").classList.remove("on");
+  startEncounter(0);
+}
+function confirmPick(){
+  if (G.phase === "pick"){
+    G.lastReceipt = playTurn(G.st, G.selected);
+    G.phase = "reveal";
+    G.selected = Math.min(G.selected, G.st.playerHand.length - 1);
+    render();
+  } else if (G.phase === "reveal"){
+    if (G.st.over) showEnd();
+    else { G.phase = "pick"; G.selected = 0; render(); }
+  }
+}
+function showEnd(){
+  const st = G.st, rival = RIVALS[G.encIdx];
+  G.phase = "over";
+  const campaignDone = st.won && G.encIdx === 5;
+  if (st.won) G.cleared = Math.max(G.cleared, G.encIdx + 1);
+  $("endKicker").textContent = rival.debt + " · " + rival.name;
+  const title = $("endTitle");
+  title.textContent = campaignDone ? "ALL SIX DEBTS CLEARED" : st.won ? "CASE WON" : "HOUSE WINS";
+  title.className = st.won ? "win" : "lose";
+  $("endFact").textContent = campaignDone
+    ? "Madame Ledger closes the book herself. Dawn finds your name on no page of it."
+    : st.won
+    ? "You outbid " + rival.name + " across six contracts. The debt is stamped paid."
+    : st.you === st.house
+    ? "Dead even on seals — and by house rule, a tied ledger belongs to the house."
+    : rival.name + " took more seals across the six contracts. The debt stands.";
+  $("endYou").textContent = st.you;
+  $("endHouse").textContent = st.house;
+  const wonC = st.receipts.filter(r => r.result === "win").length;
+  const lostC = st.receipts.filter(r => r.result === "lose").length;
+  const tiedC = st.receipts.filter(r => r.result === "tie").length;
+  $("endClaimed").innerHTML = "Contracts claimed: <b>" + wonC + " yours</b> · " + lostC +
+    " house · " + tiedC + " tied" +
+    (campaignDone ? "<br>24 cards · 4 suits · 6 rivals · 36 contracts — settled." : "");
+  $("endPrimary").textContent = campaignDone ? "New campaign"
+    : st.won ? "Next debt" : "Retry this debt";
+  render();
+  $("endWrap").classList.add("on");
+  $("endPrimary").focus();
+}
+function showTitle(){
+  G.screen = "title"; G.paused = false;
+  $("pauseWrap").classList.remove("on");
+  $("endWrap").classList.remove("on");
+  $("titleOverlay").classList.add("on");
+  drawScene($("titleScene").getContext("2d"), 640, 400, {
+    encIdx: 5, contracts: newEncounter(5).contracts, turn: 0,
+    you: 7, house: 5, cleared: G.cleared, over: false,
+  });
+  $("startBtn").focus();
+}
+function buildTitleDossiers(){
+  $("dossiers").innerHTML = RIVALS.map((r, i) =>
+    '<div class="dossier"><canvas width="78" height="46" data-r="' + i + '"></canvas>' +
+    '<div class="dDebt">Debt ' + (i + 1) + " · " + r.debt + '</div>' +
+    '<div class="dName">' + r.name + '</div>' +
+    '<div class="dMotive">' + r.motive + '</div></div>').join("");
+  document.querySelectorAll("#dossiers canvas").forEach(cv => {
+    const ctx = cv.getContext("2d");
+    ctx.fillStyle = "#132029"; ctx.fillRect(0, 0, 78, 46);
+    drawBust(ctx, RIVALS[Number(cv.dataset.r)], 39, 20, 0.52);
+  });
+}
+
+/* ================= input ================= */
+$("confirmBtn").addEventListener("click", () => { if (!G.paused) confirmPick(); });
+$("startBtn").addEventListener("click", startCampaign);
+$("endPrimary").addEventListener("click", () => {
+  const st = G.st;
+  if (st.won && G.encIdx === 5) startCampaign();
+  else if (st.won) startEncounter(G.encIdx + 1);
+  else startEncounter(G.encIdx);               // retry repeats the same seed
+});
+$("endTitle2").addEventListener("click", showTitle);
+$("pauseBtn").addEventListener("click", () => {
+  if (G.screen !== "play") return;
+  G.paused = true; $("pauseWrap").classList.add("on"); $("resumeBtn").focus();
+});
+$("resumeBtn").addEventListener("click", () => {
+  G.paused = false; $("pauseWrap").classList.remove("on");
+});
+$("quitBtn").addEventListener("click", showTitle);
+document.addEventListener("keydown", e => {
+  if (G.screen === "title"){
+    if (e.key === "Enter"){ e.preventDefault(); startCampaign(); }
+    return;
+  }
+  if (e.key === "Escape"){
+    if (G.paused){ G.paused = false; $("pauseWrap").classList.remove("on"); }
+    else if (G.phase !== "over"){ G.paused = true; $("pauseWrap").classList.add("on"); $("resumeBtn").focus(); }
+    return;
+  }
+  if (G.paused) return;
+  if (G.phase === "over"){
+    if (e.key === "Enter"){ e.preventDefault(); $("endPrimary").click(); }
+    return;
+  }
+  if (e.key === "ArrowLeft" || e.key === "ArrowRight"){
+    e.preventDefault();
+    if (G.phase !== "pick") return;
+    const n = G.st.playerHand.length;
+    G.selected = (G.selected + (e.key === "ArrowRight" ? 1 : n - 1)) % n;
+    render();
+  } else if (e.key === "Enter"){
+    e.preventDefault(); confirmPick();
+  }
+});
+
+/* ================= screenshot staging + selftest =================
+   Staging reaches each state by playing the real rules with the
+   campaign seed and a searched line of legal picks. No score
+   overrides: every seal on screen was won through playTurn().  */
+function autoPlay(encIdx, picks, stopAfterTurns){
+  startEncounter(encIdx);
+  const n = stopAfterTurns == null ? picks.length : stopAfterTurns;
+  for (let t = 0; t < n; t++){
+    G.selected = picks[t];
+    confirmPick();                              // pick -> reveal
+    if (t < n - 1 || stopAfterTurns != null) confirmPick();  // reveal -> next / settlement
+  }
+}
+function stage(name){
+  G.screen = "play";
+  $("titleOverlay").classList.remove("on");
+  if (name === "title"){ showTitle(); return; }
+  if (name === "cover"){
+    /* clear debts 1-2 with winning lines, then play debt 3 to turn 4 */
+    for (let e = 0; e < 2; e++){
+      autoPlay(e, searchPicks(e, true));
+      G.cleared = e + 1;
+    }
+    const picks = searchPicks(2, true);
+    autoPlay(2, picks, 3);                      // 3 settled, turn 4 awaiting pick
+    G.selected = picks[3];
+    render();
+  } else if (name === "win"){
+    for (let e = 0; e < 6; e++){
+      autoPlay(e, searchPicks(e, true));
+      G.cleared = e + 1;
+    }
+    showEnd();                                  // ALL SIX DEBTS CLEARED over the table
+  } else if (name === "loss"){
+    autoPlay(0, searchPicks(0, false));
+    showEnd();                                  // HOUSE WINS over the table
+  }
+}
+function selftest(){
+  const lines = [];
+  let ok = true;
+  for (let e = 0; e < 6; e++){
+    const win = searchPicks(e, true), lose = searchPicks(e, false);
+    const wst = win && simulate(e, win), lst = lose && simulate(e, lose);
+    const encOk = !!(wst && wst.won && wst.receipts.length === 6 &&
+                     lst && !lst.won && lst.receipts.length === 6);
+    ok = ok && encOk;
+    lines.push("enc" + (e + 1) + " win " + (wst ? wst.you + "-" + wst.house : "NONE") +
+               " lose " + (lst ? lst.you + "-" + lst.house : "NONE"));
+  }
+  /* deck integrity: 24 unique cards, hands+deck account for all of them */
+  const st = newEncounter(0);
+  const all = st.playerHand.concat(st.rivalHand, st.deck, [st.committed]);
+  const uniq = new Set(all.map(c => c.suit + "-" + c.value)).size;
+  ok = ok && uniq === 24 && all.length === 24;
+  lines.push("deck " + all.length + " cards, " + uniq + " unique");
+  const out = $("selftestOut");
+  out.style.display = "block";
+  out.textContent = "SELFTEST " + (ok ? "PASS" : "FAIL") + " · " + lines.join(" · ");
+  document.title = "SELFTEST " + (ok ? "PASS" : "FAIL");
+}
+
+/* ================= boot ================= */
+buildTitleDossiers();
+G.st = newEncounter(0);
+render();
+const params = new URLSearchParams(location.search);
+if (params.get("stage")) stage(params.get("stage"));
+else showTitle();
+if (params.get("selftest")) selftest();
+</script>
+</body>
+</html>
